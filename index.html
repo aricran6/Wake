@@ -1,0 +1,379 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aricran Alarm Z</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;font-family:Arial,sans-serif;
+ background:linear-gradient(135deg,#080d27,#142b52);
+ color:white;min-height:100vh;padding:18px;
+}
+.container{max-width:750px;margin:auto}
+header{text-align:center;padding:20px}
+header h1{color:#42d9ff;font-size:32px;margin:5px}
+header p{color:#b9c8e9}
+.card{
+ background:#172747;padding:20px;border-radius:18px;
+ margin:15px 0;box-shadow:0 5px 20px #0005;
+}
+h2{color:#42d9ff;margin-top:0}
+.clock{text-align:center;font-size:48px;font-weight:bold}
+input,select,button{
+ width:100%;padding:13px;margin:8px 0;
+ border-radius:10px;border:none;font-size:16px;
+}
+input,select{background:#eaf3ff;color:#101b35}
+button{
+ background:#08bce9;color:#06172b;
+ font-weight:bold;cursor:pointer;
+}
+button:hover{opacity:.85}
+.secondary{background:#324d78;color:white}
+.danger{background:#ed5367;color:white}
+.subjects{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.subjects button{margin:0}
+#quiz{display:none}
+#message{text-align:center;color:#48e6a0;font-weight:bold}
+#alarmStatus{text-align:center;color:#ffcf5b;font-weight:bold}
+.option{background:#324d78;color:white;text-align:left}
+.option:disabled{opacity:.65}
+.stats{display:flex;justify-content:space-around;text-align:center}
+.stats strong{display:block;font-size:25px;color:#42d9ff}
+.small{font-size:13px;color:#a9b8d6}
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+<h1>ARICRAN ALARM Z</h1>
+<p>Wake Up. Think. Learn. Excel.</p>
+</header>
+
+<div class="card">
+<div class="clock" id="clock">00:00:00</div>
+<p id="today" style="text-align:center"></p>
+</div>
+
+<div class="card">
+<h2>⏰ Set Your Alarm</h2>
+<input type="time" id="alarmTime">
+<select id="alarmSubject">
+<option value="All">All Science Subjects</option>
+<option>Biology</option>
+<option>Chemistry</option>
+<option>Physics</option>
+<option>Mathematics</option>
+<option>Agriculture</option>
+<option>Computer Studies</option>
+</select>
+<select id="difficulty">
+<option value="easy">Easy</option>
+<option value="medium">Medium</option>
+<option value="hard">Hard</option>
+</select>
+<button onclick="setAlarm()">ACTIVATE ALARM</button>
+<button class="secondary" onclick="cancelAlarm()">CANCEL ALARM</button>
+<p id="alarmStatus">No active alarm</p>
+</div>
+
+<div class="card">
+<h2>📚 Choose Your Subject</h2>
+<div class="subjects">
+<button onclick="startQuiz('Biology')">Biology</button>
+<button onclick="startQuiz('Chemistry')">Chemistry</button>
+<button onclick="startQuiz('Physics')">Physics</button>
+<button onclick="startQuiz('Mathematics')">Mathematics</button>
+<button onclick="startQuiz('Agriculture')">Agriculture</button>
+<button onclick="startQuiz('Computer Studies')">Computer Studies</button>
+</div>
+</div>
+
+<div class="card" id="quiz">
+<h2 id="quizTitle">Knowledge Challenge</h2>
+<p id="question"></p>
+<div id="options"></div>
+<p id="feedback"></p>
+<p id="progress"></p>
+<button class="secondary" onclick="closeQuiz()">Exit Quiz</button>
+</div>
+
+<div class="card">
+<h2>🏆 Your Learning Statistics</h2>
+<div class="stats">
+<div><strong id="score">0</strong><span class="small">Correct</span></div>
+<div><strong id="attempts">0</strong><span class="small">Attempted</span></div>
+<div><strong id="streak">0</strong><span class="small">Streak</span></div>
+</div>
+</div>
+
+<div class="card">
+<h2>📝 Add Your Own Question</h2>
+<input id="customSubject" placeholder="Subject">
+<input id="customQuestion" placeholder="Enter your question">
+<input id="answerA" placeholder="Option A">
+<input id="answerB" placeholder="Option B">
+<input id="answerC" placeholder="Option C">
+<input id="answerD" placeholder="Option D">
+<select id="correctAnswer">
+<option value="0">Correct answer: A</option>
+<option value="1">Correct answer: B</option>
+<option value="2">Correct answer: C</option>
+<option value="3">Correct answer: D</option>
+</select>
+<button onclick="addQuestion()">SAVE QUESTION</button>
+<p id="message"></p>
+</div>
+
+<p class="small" style="text-align:center">
+ARICRAN ALARM Z © 2026 | Better Your Best
+</p>
+</div>
+
+<script>
+const database = {
+Biology:[
+{q:"What is the basic unit of life?",o:["Tissue","Cell","Organ","Atom"],a:1},
+{q:"Which organ pumps blood?",o:["Liver","Lungs","Heart","Kidney"],a:2},
+{q:"What is the green pigment in plants?",o:["Haemoglobin","Chlorophyll","Melanin","Keratin"],a:1},
+{q:"Which process produces food in green plants?",o:["Respiration","Digestion","Photosynthesis","Excretion"],a:2},
+{q:"Which organelle controls cell activities?",o:["Nucleus","Ribosome","Vacuole","Cell wall"],a:0}
+],
+Chemistry:[
+{q:"What is the chemical symbol for water?",o:["CO2","H2O","O2","NaCl"],a:1},
+{q:"What is the pH of a neutral solution at 25°C?",o:["0","5","7","14"],a:2},
+{q:"Which gas supports combustion?",o:["Nitrogen","Oxygen","Carbon dioxide","Hydrogen"],a:1},
+{q:"What is the atomic number of carbon?",o:["4","6","8","12"],a:1},
+{q:"What is NaCl commonly called?",o:["Sugar","Salt","Soda","Lime"],a:1}
+],
+Physics:[
+{q:"What is the SI unit of force?",o:["Joule","Watt","Newton","Pascal"],a:2},
+{q:"What is the speed of light approximately?",o:["300,000 km/s","30 km/s","3,000 km/s","300 km/s"],a:0},
+{q:"Which instrument measures temperature?",o:["Barometer","Thermometer","Ammeter","Voltmeter"],a:1},
+{q:"What is the SI unit of electric current?",o:["Volt","Ohm","Ampere","Watt"],a:2},
+{q:"Energy possessed by a moving object is?",o:["Potential","Chemical","Kinetic","Nuclear"],a:2}
+],
+Mathematics:[
+{q:"What is 12 × 8?",o:["86","96","108","88"],a:1},
+{q:"What is the square root of 144?",o:["10","11","12","14"],a:2},
+{q:"What is the sum of angles in a triangle?",o:["90°","180°","270°","360°"],a:1},
+{q:"Solve: 5²",o:["10","15","20","25"],a:3},
+{q:"What is 25% of 200?",o:["25","40","50","75"],a:2}
+],
+Agriculture:[
+{q:"Which nutrient promotes leafy growth?",o:["Nitrogen","Phosphorus","Potassium","Calcium"],a:0},
+{q:"Which tool is used for digging?",o:["Sickle","Hoe","Rake","Sprayer"],a:1},
+{q:"What is the rearing of bees called?",o:["Fishery","Apiculture","Horticulture","Sericulture"],a:1},
+{q:"Which soil holds the most water?",o:["Sandy","Clay","Gravel","Loam"],a:1},
+{q:"What is the removal of weeds called?",o:["Pruning","Weeding","Harvesting","Thinning"],a:1}
+],
+"Computer Studies":[
+{q:"What does CPU stand for?",o:["Central Processing Unit","Computer Personal Unit","Central Program Utility","Control Processing User"],a:0},
+{q:"Which device is used to type?",o:["Monitor","Keyboard","Speaker","Printer"],a:1},
+{q:"What is the brain of a computer?",o:["Mouse","CPU","Screen","RAM"],a:1},
+{q:"Which is an example of an operating system?",o:["Windows","Google","HTML","USB"],a:0},
+{q:"What does RAM stand for?",o:["Read Access Memory","Random Access Memory","Run Active Machine","Rapid Application Module"],a:1}
+]
+};
+
+let custom = JSON.parse(localStorage.getItem("arz_custom")||"{}");
+let stats = JSON.parse(localStorage.getItem("arz_stats")||
+'{"score":0,"attempts":0,"streak":0}');
+let alarm=null,alarmActive=false,alarmSound=null;
+let currentQuestions=[],questionIndex=0,quizScore=0;
+let alarmTriggered=false;
+
+function updateClock(){
+ const now=new Date();
+ document.getElementById("clock").textContent=
+ now.toLocaleTimeString();
+ document.getElementById("today").textContent=
+ now.toDateString();
+}
+setInterval(updateClock,1000);
+updateClock();
+
+function setAlarm(){
+ const value=document.getElementById("alarmTime").value;
+ if(!value)return alert("Please select an alarm time.");
+ const [h,m]=value.split(":").map(Number);
+ let target=new Date();
+ target.setHours(h,m,0,0);
+ if(target<=new Date())target.setDate(target.getDate()+1);
+ alarm=target.getTime();
+ alarmActive=true;
+ alarmTriggered=false;
+ localStorage.setItem("arz_alarm",alarm);
+ document.getElementById("alarmStatus").textContent=
+ "Alarm active for "+value;
+}
+
+function cancelAlarm(){
+ alarmActive=false;
+ alarm=null;
+ stopSound();
+ localStorage.removeItem("arz_alarm");
+ document.getElementById("alarmStatus").textContent="Alarm cancelled";
+}
+
+function playSound(){
+ const AudioContext=window.AudioContext||window.webkitAudioContext;
+ if(!AudioContext)return;
+ const ctx=new AudioContext();
+ let volume=0.3;
+ function beep(){
+  if(!alarmTriggered)return;
+  const osc=ctx.createOscillator();
+  const gain=ctx.createGain();
+  osc.connect(gain);gain.connect(ctx.destination);
+  osc.frequency.value=800;
+  gain.gain.value=volume;
+  osc.start();osc.stop(ctx.currentTime+0.25);
+  volume=Math.min(volume+0.15,1);
+ }
+ alarmSound=setInterval(beep,700);
+ beep();
+}
+
+function stopSound(){
+ if(alarmSound)clearInterval(alarmSound);
+ alarmSound=null;
+}
+
+setInterval(()=>{
+ if(alarmActive&&!alarmTriggered&&Date.now()>=alarm){
+  alarmTriggered=true;
+  alarmActive=false;
+  document.getElementById("alarmStatus").textContent=
+  "🚨 ALARM RINGING! Answer questions to stop it.";
+  playSound();
+  startQuiz(document.getElementById("alarmSubject").value);
+ }
+},1000);
+
+function getQuestions(subject){
+ if(subject==="All"){
+  return Object.keys(database).flatMap(s=>database[s].map(q=>({...q,subject:s})));
+ }
+ return [...(database[subject]||[]),...(custom[subject]||[])];
+}
+
+function startQuiz(subject){
+ let questions=getQuestions(subject);
+ if(!questions.length)return alert("No questions available.");
+ currentQuestions=questions.sort(()=>Math.random()-.5);
+ questionIndex=0;
+ quizScore=0;
+ document.getElementById("quiz").style.display="block";
+ document.getElementById("quizTitle").textContent=
+ subject+" Knowledge Challenge";
+ showQuestion();
+ document.getElementById("quiz").scrollIntoView({behavior:"smooth"});
+}
+
+function showQuestion(){
+ if(questionIndex>=currentQuestions.length){
+  finishQuiz();return;
+ }
+ const q=currentQuestions[questionIndex];
+ document.getElementById("question").textContent=q.q;
+ document.getElementById("options").innerHTML="";
+ document.getElementById("feedback").textContent="";
+ document.getElementById("progress").textContent=
+ "Question "+(questionIndex+1)+" of "+currentQuestions.length;
+ q.o.forEach((option,index)=>{
+  const btn=document.createElement("button");
+  btn.className="option";
+  btn.textContent=String.fromCharCode(65+index)+". "+option;
+  btn.onclick=()=>answer(index);
+  document.getElementById("options").appendChild(btn);
+ });
+}
+
+function answer(index){
+ const q=currentQuestions[questionIndex];
+ const buttons=document.querySelectorAll("#options button");
+ buttons.forEach(b=>b.disabled=true);
+ stats.attempts++;
+ if(index===q.a){
+  quizScore++;
+  stats.score++;
+  stats.streak++;
+  document.getElementById("feedback").textContent="✅ Correct! Well done.";
+ }else{
+  stats.streak=0;
+  document.getElementById("feedback").textContent=
+  "❌ Incorrect. Correct answer: "+q.o[q.a];
+ }
+ saveStats();
+ setTimeout(()=>{
+  questionIndex++;
+  showQuestion();
+ },1200);
+}
+
+function finishQuiz(){
+ document.getElementById("question").textContent=
+ "Challenge completed!";
+ document.getElementById("options").innerHTML="";
+ document.getElementById("feedback").textContent=
+ "You scored "+quizScore+" out of "+currentQuestions.length;
+ document.getElementById("progress").textContent=
+ "Keep learning. Better your best!";
+}
+
+function closeQuiz(){
+ if(alarmTriggered){
+  alert("Answer the questions to stop the alarm!");
+  return;
+ }
+ document.getElementById("quiz").style.display="none";
+}
+
+function saveStats(){
+ localStorage.setItem("arz_stats",JSON.stringify(stats));
+ document.getElementById("score").textContent=stats.score;
+ document.getElementById("attempts").textContent=stats.attempts;
+ document.getElementById("streak").textContent=stats.streak;
+}
+
+function addQuestion(){
+ const subject=document.getElementById("customSubject").value.trim();
+ const q=document.getElementById("customQuestion").value.trim();
+ const options=[
+ document.getElementById("answerA").value.trim(),
+ document.getElementById("answerB").value.trim(),
+ document.getElementById("answerC").value.trim(),
+ document.getElementById("answerD").value.trim()
+ ];
+ const a=Number(document.getElementById("correctAnswer").value);
+ if(!subject||!q||options.some(x=>!x))
+ return alert("Please complete all fields.");
+ if(!database[subject]&&!custom[subject])custom[subject]=[];
+ if(!custom[subject])custom[subject]=[];
+ custom[subject].push({q,o:options,a});
+ localStorage.setItem("arz_custom",JSON.stringify(custom));
+ document.getElementById("message").textContent="Question saved successfully!";
+}
+
+function loadStats(){
+ document.getElementById("score").textContent=stats.score;
+ document.getElementById("attempts").textContent=stats.attempts;
+ document.getElementById("streak").textContent=stats.streak;
+}
+loadStats();
+
+const savedAlarm=Number(localStorage.getItem("arz_alarm"));
+if(savedAlarm&&savedAlarm>Date.now()){
+ alarm=savedAlarm;
+ alarmActive=true;
+ document.getElementById("alarmStatus").textContent=
+ "Restored active alarm";
+}
+</script>
+</body>
+</html>
